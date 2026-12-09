@@ -1,0 +1,6 @@
+<!-- @dsCard group="Navigation" height=330 -->
+<div class="sp-root" style="padding:24px"><div class="sp-tabs" role="tablist"><button class="sp-tab" role="tab" aria-selected="true">Multiple options</button><button class="sp-tab" role="tab" aria-selected="false">Savings</button><button class="sp-tab" role="tab" aria-selected="false">Stand out</button></div><div class="sp-tabpanel" role="tabpanel"><h4>Give every homeowner multiple options</h4><p>Offer solar only, solar and battery, or a bigger system in one proposal. Let the payback on each option sell the bigger job.</p><ul class="sp-bullets"><li>Savings and payback for every option</li><li>The homeowner picks one and signs online</li></ul></div></div>
+<script>
+const tabs=[...document.querySelectorAll('.sp-tab')];
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>tabs.forEach(x=>x.setAttribute('aria-selected',x===t)));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click();}});});
+</script>

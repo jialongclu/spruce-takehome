@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spruce-style kit — example page</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  body { margin: 0; }
+  .nav-wrap { position: sticky; top: 12px; z-index: 10; display: flex; justify-content: center; align-items: flex-start; height: 0; }
+  .showcase { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0; }
+  .showcase .sp-tabpanel { border-radius: 0 0 0 var(--radius-xl); }
+  .showcase-art { background: linear-gradient(160deg, var(--sand-300), var(--sand-400)); border-radius: 0 0 var(--radius-xl) 0; padding: var(--space-12) var(--space-6); display: flex; align-items: center; justify-content: center; }
+  .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--space-16); }
+  .hero-frame { max-width: 920px; margin: var(--space-12) auto 0; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 809px) { .showcase, .faq, .split { grid-template-columns: 1fr; } .nav-wrap .sp-nav a:not(.sp-btn):not(:last-of-type) { display: none; } }
+</style>
+</head>
+<body class="sp-root">
+  <div class="nav-wrap"><nav class="sp-nav" aria-label="Main"><span class="sp-nav__brand" aria-hidden="true">A</span><a href="#">Solutions</a><a href="#">Features</a><a href="#">Resources</a><a href="#">Company</a><span class="sp-nav__divider"></span><a href="#">Log in</a><a class="sp-btn sp-btn--primary" href="#">Watch demo</a></nav></div>
+
+  <div data-theme="forest">
+    <header class="sp-hero">
+      <h1>Win more solar and battery jobs, <span class="sp-hl">from design to paperwork</span></h1>
+      <p>Stand out from the competition with best-in-class proposals, and manage every project end-to-end.</p>
+      <div class="sp-btn-row"><a class="sp-btn sp-btn--primary" href="#">Book a call</a><a class="sp-btn sp-btn--secondary" href="#">Watch demo</a></div>
+      <div class="sp-frame hero-frame" style="text-align:left">
+        <div class="sp-window">
+          <div class="sp-window__bar"><i></i><i></i><i></i></div>
+          <div class="sp-window__body split">
+            <div style="display:grid;gap:12px;align-content:start">
+              <div style="display:flex;justify-content:space-between"><strong class="ui-sm">Solar + Battery</strong><span class="caption" style="color:var(--stone-500)">20 Example Road</span></div>
+              <dl class="sp-datalist" style="background:var(--white)"><div><dt>Panels</dt><dd>10 · 4.3 kWp</dd></div><div><dt>Inverter</dt><dd>2 strings · Hybrid 3.6 kW</dd></div><div><dt>Battery</dt><dd>9.5 kWh</dd></div><div><dt>Payback</dt><dd>7 yr 6 m</dd></div></dl>
+              <div style="display:flex;gap:6px"><span class="sp-badge">9.5 kWh</span><span class="sp-badge sp-badge--success">7 yr 6 m on Flux</span></div>
+            </div>
+            <div style="display:grid;gap:12px;align-content:start">
+              <div class="sp-segmented" role="group" aria-label="Status"><button aria-pressed="true">Drafts</button><button aria-pressed="false">Sent</button><button aria-pressed="false">Signed</button></div>
+              <div class="sp-options"><label class="sp-option"><input type="radio" name="o"><span class="sp-option__title">Solar</span><span class="sp-option__price">£5,960</span><span class="sp-option__meta">Most affordable</span></label><label class="sp-option"><input type="radio" name="o" checked><span class="sp-option__title">Solar + Battery</span><span class="sp-option__price">£9,840</span><span class="sp-option__meta">Fastest payback</span></label></div>
+              <div style="display:flex;justify-content:flex-end;gap:8px"><button class="sp-btn sp-btn--sm sp-btn--secondary">Cancel</button><button class="sp-btn sp-btn--sm sp-btn--strong">Add to proposal</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <section class="sp-section sp-section--subtle">
+    <div class="sp-container" style="gap:var(--space-8)">
+      <p class="sp-quote-lg" style="text-align:center;max-width:760px;margin:0 auto">“It’s so easy to use, so intuitive. This is <span class="sp-mark sp-mark--animate">by far the easiest software</span>.”</p>
+      <p class="caption" style="text-align:center;margin:0;color:var(--text-muted)">Alex Morgan · Example Heating Co.</p>
+    </div>
+  </section>
+
+  <section class="sp-section">
+    <div class="sp-container">
+      <header class="sp-section-header"><span class="sp-eyebrow">Win the job</span><h2>Proposals that win the job</h2><p>Offer several systems in one proposal and let the payback on each option do the selling.</p></header>
+      <div>
+        <div class="sp-tabs" role="tablist"><button class="sp-tab" role="tab" aria-selected="true">Multiple options</button><button class="sp-tab" role="tab" aria-selected="false">Savings</button><button class="sp-tab" role="tab" aria-selected="false">Stand out</button></div>
+        <div class="showcase">
+          <div class="sp-tabpanel" role="tabpanel"><h4>Give every homeowner multiple options</h4><p>Offer solar only, solar and battery, or a bigger system in one proposal, and walk through it at the kitchen table.</p><ul class="sp-bullets"><li>Solar only, with a battery, or a bigger battery</li><li>Savings and payback for every option</li><li>The homeowner picks one and signs online</li></ul></div>
+          <div class="showcase-art"><div class="sp-frame" style="width:100%;max-width:380px"><div class="sp-window"><div class="sp-window__bar"><i></i><i></i><i></i></div><div class="sp-window__body"><strong class="ui-sm">Proposal for N. Smith</strong><div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--stone-100);border-radius:var(--radius-lg)"><span class="ui-sm">Solar <span class="sp-badge sp-badge--brand">Most affordable</span></span><span class="ui-sm sp-num">£5,960</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--stone-100);border-radius:var(--radius-lg)"><span class="ui-sm">Solar + Battery <span class="sp-badge sp-badge--success">Fastest payback</span></span><span class="ui-sm sp-num">£9,840</span></div></div><span class="caption" style="color:var(--success-700)">Saves £1,312 /yr on a time-of-use tariff</span></div></div></div></div>
+        </div>
+      </div>
+      <div class="sp-grid-3">
+        <div class="sp-feature"><span class="sp-feature__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><p class="sp-feature__text"><strong>Certificates and handover packs</strong> built from your design</p></div>
+        <div class="sp-feature"><span class="sp-feature__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><p class="sp-feature__text"><strong>Grid applications</strong> pre-filled and ready to submit</p></div>
+        <div class="sp-feature"><span class="sp-feature__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><p class="sp-feature__text"><strong>Built-in QMS</strong> that keeps you ready for every audit</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-section">
+    <div class="sp-container" style="gap:var(--space-8)">
+      <header class="sp-section-header"><h2>Hear it from our installers</h2><div class="sp-btn-row" style="justify-content:center"><a class="sp-btn sp-btn--strong" href="#">Read customer stories</a><a class="sp-btn sp-btn--secondary" href="#">Book a demo</a></div></header>
+      <div class="sp-grid-3">
+        <figure class="sp-card sp-testimonial" style="margin:0"><blockquote>“Today I’ve done 2 solar and battery surveys. Both took 90 minutes. It is so easy to navigate.”</blockquote><figcaption><cite>Alex Morgan</cite><small>Example Heating Co.</small></figcaption></figure>
+        <figure class="sp-card sp-testimonial" style="margin:0"><blockquote>“Just to have the option to quote different systems is exactly what’s needed.”</blockquote><figcaption><cite>Sam Patel</cite><small>Northern Renewables</small></figcaption></figure>
+        <figure class="sp-card sp-testimonial" style="margin:0"><blockquote>“It takes care of so much of the admin for us.”</blockquote><figcaption><cite>Jo Lee</cite><small>Brightside Energy</small></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-section">
+    <div class="sp-container faq" style="gap:var(--space-16)">
+      <div style="display:grid;gap:var(--space-6);align-content:start"><header class="sp-section-header sp-section-header--left"><h2>Frequently asked questions</h2><p>Answers to the questions we get asked the most.</p></header><div><a class="sp-btn sp-btn--strong" href="#">See all FAQs</a></div></div>
+      <div class="sp-accordion"><details open><summary>Are energy tariffs kept up to date?</summary><p>Yes. Tariff data is updated automatically, and you can override it if needed.</p></details><details><summary>Can I add my own products and prices?</summary><p>Yes, it takes less than 15 minutes, and we’ll show you how during onboarding.</p></details><details><summary>How quickly can we get started?</summary><p>Within 10 to 15 minutes of signing up.</p></details><details><summary>Can we have multiple users?</summary><p>Yes. Invite your team, partners and subcontractors.</p></details></div>
+    </div>
+  </section>
+
+  <div data-theme="forest">
+    <footer class="sp-footer">
+      <div class="sp-container" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:var(--space-12)">
+        <div style="display:grid;gap:16px;align-content:start;flex:1 1 280px"><p class="body" style="margin:0;max-width:300px">Sign up for product updates and helpful content</p><form class="sp-inline-form" onsubmit="return false"><input type="email" placeholder="Email address" aria-label="Email address"><button class="sp-btn sp-btn--primary">Subscribe</button></form></div>
+        <div><h3>Solutions</h3><ul><li><a href="#">Heat pumps</a></li><li><a href="#">Solar &amp; battery</a></li><li><a href="#">Combined systems</a></li></ul></div>
+        <div><h3>Job types</h3><ul><li><a href="#">New build</a></li><li><a href="#">Retrofit</a></li><li><a href="#">Renovation</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+      </div>
+    </footer>
+  </div>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('is-visible')), { threshold: .6 });
+  document.querySelectorAll('.sp-mark--animate').forEach(el => io.observe(el));
+  const tabs = [...document.querySelectorAll('.sp-tab')];
+  tabs.forEach(t => t.addEventListener('click', () => tabs.forEach(x => x.setAttribute('aria-selected', x === t))));
+</script>
+</body>
+</html>
