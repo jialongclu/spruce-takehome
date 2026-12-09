@@ -1,0 +1,39 @@
+[
+  {
+    "id": "inst_7f3k9x2m",
+    "slug": "acme-solar",
+    "name": "Acme Solar",
+    "logoUrl": "/logos/acme-solar.svg",
+    "pricing": {
+      "fixedInstallCostGbp": 2500,
+      "pricePerPanelGbp": 500,
+      "unitRatePence": 24.5,
+      "standingChargePencePerDay": 50,
+      "segRatePence": 15,
+      "yearlyPriceRise": 0.03
+    },
+    "panel": { "wattage": 430, "areaM2": 1.9 },
+    "serviceArea": ["BS", "BA1", "BA2", "GL", "TA"],
+    "fitThresholds": { "goodMaxPaybackYears": 12, "poorMinPaybackYears": 20 },
+    "cta": { "label": "Get my exact quote", "responseTime": "within 2 working days" },
+    "contact": { "phone": "0117 496 0000", "privacyPolicyUrl": "https://example.com/acme-solar/privacy" }
+  },
+  {
+    "id": "inst_q2w8r4vn",
+    "slug": "highland-sun",
+    "name": "Highland Sun Energy Co-operative of the North",
+    "pricing": {
+      "fixedInstallCostGbp": 2800,
+      "pricePerPanelGbp": 540,
+      "unitRatePence": 26,
+      "standingChargePencePerDay": 55,
+      "segRatePence": 12,
+      "yearlyPriceRise": 0.03
+    },
+    "panel": { "wattage": 420, "areaM2": 1.9 },
+    "serviceArea": ["IV", "AB", "PH"],
+    "fitThresholds": { "goodMaxPaybackYears": 13, "poorMinPaybackYears": 20 },
+    "cta": { "label": "Get my exact quote", "responseTime": "within 3 working days" },
+    "contact": { "phone": "01463 496 000", "privacyPolicyUrl": "https://example.com/highland-sun/privacy" }
+  }
+]
