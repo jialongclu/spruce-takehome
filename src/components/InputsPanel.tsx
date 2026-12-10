@@ -33,7 +33,7 @@ const PROFILES: { value: UsageProfile; label: string }[] = [
 ];
 
 export function InputsPanel({ state }: Props) {
-  const { form, update, setUsageText, setUsageUnit, validation } = state;
+  const { form, update, setUsageText, setUsageUnit, validation, format } = state;
   const ids = { usage: useId(), postcode: useId(), coverage: useId(), exact: useId() };
   const [exactRoof, setExactRoof] = useState(false);
   const roofBand = form.roofSize && "band" in form.roofSize ? form.roofSize.band : "not-sure";
@@ -48,8 +48,8 @@ export function InputsPanel({ state }: Props) {
           <button type="button" aria-pressed={form.usageUnit === "kwh"} onClick={() => setUsageUnit("kwh")}>
             Monthly kWh
           </button>
-          <button type="button" aria-pressed={form.usageUnit === "gbp"} onClick={() => setUsageUnit("gbp")}>
-            Monthly bill (£)
+          <button type="button" aria-pressed={form.usageUnit === "bill"} onClick={() => setUsageUnit("bill")}>
+            Monthly bill ({format.symbol})
           </button>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function InputsPanel({ state }: Props) {
           Average monthly {form.usageUnit === "kwh" ? "electricity use" : "electricity bill"}
         </label>
         <div className="unit-input">
-          {form.usageUnit === "gbp" && <span className="unit unit--before">£</span>}
+          {form.usageUnit === "bill" && <span className="unit unit--before">{format.symbol}</span>}
           <input
             id={ids.usage}
             className="sp-input"

@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from "react";
 import type { SpruceApi } from "../api/SpruceApi";
 import { isInServiceArea, isUkPostcode, normalisePostcode } from "../domain/postcode";
+import type { Format } from "../domain/money";
 import type { Estimate, EstimateInput, InstallerConfig, Lead } from "../domain/types";
 import { isEmail, normaliseUkPhone } from "../lib/contact";
-import { gbp, kw, paybackShort } from "../lib/format";
+import { kw, paybackShort } from "../lib/format";
 
 export type SubmitState = "idle" | "sending" | "sent" | "failed";
 
@@ -12,6 +13,7 @@ type Props = {
   api: SpruceApi;
   input: EstimateInput;
   estimate: Estimate;
+  format: Format;
   source: string;
   utm?: Record<string, string>;
   onBack: () => void;
@@ -37,7 +39,7 @@ function validateField(name: FieldName, value: string): string | undefined {
   }
 }
 
-export function QuoteForm({ config, api, input, estimate, source, utm, onBack }: Props) {
+export function QuoteForm({ config, api, input, estimate, format, source, utm, onBack }: Props) {
   const id = useId();
   const [fields, setFields] = useState<Fields>({ name: "", email: "", phone: "", line1: "", postcode: input.postcode, notes: "" });
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -99,7 +101,7 @@ export function QuoteForm({ config, api, input, estimate, source, utm, onBack }:
   const summary = (
     <div className="quote-summary">
       <span>{kw(estimate.systemKw)} system</span>
-      <span>{gbp(estimate.yearlySavings)} a year</span>
+      <span>{format.money(estimate.yearlySavings)} a year</span>
       <span>Payback {paybackShort(estimate.payback).toLowerCase()}</span>
     </div>
   );

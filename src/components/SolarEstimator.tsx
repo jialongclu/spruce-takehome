@@ -45,6 +45,7 @@ export function SolarEstimator({ config, api, source = "direct", utm }: SolarEst
             api={api}
             input={input}
             estimate={estimate}
+            format={state.format}
             source={source}
             utm={utm}
             onBack={() => setView("estimate")}
@@ -54,6 +55,7 @@ export function SolarEstimator({ config, api, source = "direct", utm }: SolarEst
             config={config}
             input={input}
             estimate={estimate}
+            format={state.format}
             postcodeEntered={form.postcode.trim() !== ""}
             ctaLabel={ctaLabel}
             onQuote={() => setView("quote")}

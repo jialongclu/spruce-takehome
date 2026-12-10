@@ -7,12 +7,15 @@ export type InstallerConfig = {
   slug: string; // public name for the hosted URL, e.g. "acme-solar"
   name: string;
   logoUrl?: string;
+  locale: string; // number and money formatting, e.g. "en-GB"
+  currency: { code: string; minorUnit: string }; // ISO 4217 code and the symbol tariffs are quoted in, e.g. { code: "GBP", minorUnit: "p" }
+  // Costs are in major units (£, €); tariffs in minor units (p, c), as bills quote them.
   pricing: {
-    fixedInstallCostGbp: number; // scaffolding, inverter, labour
-    pricePerPanelGbp: number;
-    unitRatePence: number; // what each kWh used at home saves
-    standingChargePencePerDay: number;
-    segRatePence: number; // Smart Export Guarantee: what each exported kWh earns
+    fixedInstallCost: number; // scaffolding, inverter, labour
+    pricePerPanel: number;
+    unitRate: number; // per kWh, what each kWh used at home saves
+    standingChargePerDay: number;
+    exportRate: number; // per kWh exported, e.g. the UK Smart Export Guarantee
     yearlyPriceRise: number; // e.g. 0.03 for 3%
   };
   panel: { wattage: number; areaM2: number };
@@ -32,7 +35,7 @@ export type UsageProfile = "daytime" | "evening" | "even";
 export type EstimateInput = {
   postcode: string;
   monthlyKwh: number; // canonical value, full precision
-  usageEntry: "kwh" | "gbp"; // which unit the homeowner typed in; £ is derived for display
+  usageEntry: "kwh" | "bill"; // which unit the homeowner typed in; the bill is derived for display
   roofDirection: RoofDirection;
   coverage: number; // 0.25 to 1
   roofSize?: RoofSize; // missing or "not-sure" = no cap
@@ -62,19 +65,19 @@ export type MonthlyFigure = {
   generationKwh: number;
   selfUsedKwh: number;
   exportedKwh: number;
-  billBefore: number; // £
-  netCostAfter: number; // £, can be negative (credit)
+  billBefore: number; // major units
+  netCostAfter: number; // major units, can be negative (credit)
 };
 
 export type Estimate = {
   panels: number;
   systemKw: number;
-  cappedByRoof: boolean; // shows "Larger systems need a site survey"
+  cappedByRoof: boolean; // coverage wanted more panels than the roof fits; drives the "site survey" copy in whyThisSize
   maxPanelsForRoof?: number;
   annualKwh: number; // generation per year
   annualUsageKwh: number;
-  selfUseSavings: number; // £ per year from not buying from the grid
-  exportIncome: number; // £ per year from SEG
+  selfUseSavings: number; // per year from not buying from the grid
+  exportIncome: number; // per year from the export tariff
   cost: Range & { mid: number }; // ±10%, mid used for payback
   yearlySavings: number; // year 1, = selfUseSavings + exportIncome
   payback: Payback;

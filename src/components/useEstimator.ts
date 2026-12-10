@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { estimateSolar } from "../domain/estimate";
+import { createFormat, type Format } from "../domain/money";
 import { isUkPostcode, normalisePostcode } from "../domain/postcode";
 import type { Estimate, EstimateInput, InstallerConfig, RoofDirection, RoofSize, Shading, UsageProfile } from "../domain/types";
-import { kwhFromMonthlyBill, monthlyBillFromKwh, monthlyStandingChargeGbp } from "../domain/usage";
+import { kwhFromMonthlyBill, monthlyBillFromKwh, monthlyStandingCharge } from "../domain/usage";
 
 export type UsageUnit = EstimateInput["usageEntry"];
 
@@ -41,6 +42,7 @@ export type Validation = {
 export function useEstimator(config: InstallerConfig) {
   const [form, setForm] = useState<FormState>(INITIAL);
   const pricing = config.pricing;
+  const format = useMemo(() => createFormat(config), [config]);
 
   const setUsageText = (text: string) =>
     setForm((f) => ({ ...f, usageText: text, monthlyKwh: parseUsage(text, f.usageUnit, config) }));
@@ -52,13 +54,13 @@ export function useEstimator(config: InstallerConfig) {
       const text =
         f.monthlyKwh === null
           ? f.usageText
-          : String(Math.round(unit === "gbp" ? monthlyBillFromKwh(f.monthlyKwh, pricing) : f.monthlyKwh));
+          : String(Math.round(unit === "bill" ? monthlyBillFromKwh(f.monthlyKwh, pricing) : f.monthlyKwh));
       return { ...f, usageUnit: unit, usageText: text };
     });
 
   const update = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
 
-  const validation = useMemo(() => validate(form, config), [form, config]);
+  const validation = useMemo(() => validate(form, config, format), [form, config, format]);
 
   const input: EstimateInput | null = useMemo(() => {
     if (form.monthlyKwh === null) return null;
@@ -76,7 +78,7 @@ export function useEstimator(config: InstallerConfig) {
 
   const estimate: Estimate | null = useMemo(() => (input ? estimateSolar(input, config) : null), [input, config]);
 
-  return { form, update, setUsageText, setUsageUnit, validation, input, estimate };
+  return { form, update, setUsageText, setUsageUnit, validation, input, estimate, format };
 }
 
 function parseUsage(text: string, unit: UsageUnit, config: InstallerConfig): number | null {
@@ -87,16 +89,16 @@ function parseUsage(text: string, unit: UsageUnit, config: InstallerConfig): num
   return kwh > 0 ? kwh : null;
 }
 
-function validate(form: FormState, config: InstallerConfig): Validation {
+function validate(form: FormState, config: InstallerConfig, format: Format): Validation {
   const v: Validation = {};
   const text = form.usageText.trim();
   if (text !== "") {
     const value = Number(text);
     if (!Number.isFinite(value) || value <= 0) {
-      v.usageError = "Enter a number above zero, with no £ sign or commas.";
+      v.usageError = `Enter a number above zero, with no ${format.symbol} sign or commas.`;
     } else if (form.monthlyKwh === null) {
-      const standing = Math.round(monthlyStandingChargeGbp(config.pricing));
-      v.usageError = `That's less than the standing charge alone (about £${standing} a month). Check your bill, or enter kWh instead.`;
+      const standing = format.money(monthlyStandingCharge(config.pricing));
+      v.usageError = `That's less than the standing charge alone (about ${standing} a month). Check your bill, or enter kWh instead.`;
     } else {
       const bill = monthlyBillFromKwh(form.monthlyKwh, config.pricing);
       if (bill > 1000 || form.monthlyKwh < 40) v.usageHint = "That's unusual for a home, so double-check it. We've still worked out an estimate.";

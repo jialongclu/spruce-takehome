@@ -1,6 +1,7 @@
 import { useState } from "react";
+import type { Format } from "../domain/money";
 import type { Estimate } from "../domain/types";
-import { gbp, gbpRough, MONTHS } from "../lib/format";
+import { MONTHS } from "../lib/format";
 
 // Hand-drawn SVG bar charts: no chart library, so the future embed stays small.
 
@@ -58,7 +59,8 @@ function Tooltip({ tip }: { tip: Tip }) {
   );
 }
 
-export function BillChart({ estimate }: { estimate: Estimate }) {
+export function BillChart({ estimate, format }: { estimate: Estimate; format: Format }) {
+  const { money } = format;
   const [tip, setTip] = useState<Tip>(null);
   const m = estimate.monthly;
   const min = Math.min(0, ...m.map((x) => x.netCostAfter));
@@ -73,7 +75,7 @@ export function BillChart({ estimate }: { estimate: Estimate }) {
     <figure className="chart">
       <figcaption>
         <span className="chart-title">Monthly bill, before and after solar</span>
-        <span className="chart-takeaway">Your bill drops by about {gbp(avgDrop)} a month on average.</span>
+        <span className="chart-takeaway">Your bill drops by about {money(avgDrop)} a month on average.</span>
       </figcaption>
       <div className="chart-scroll">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bar chart of monthly bills before and after solar" onMouseLeave={() => setTip(null)}>
@@ -83,12 +85,12 @@ export function BillChart({ estimate }: { estimate: Estimate }) {
               <line x1="0" y1="0" x2="0" y2="6" className="hatch-line" />
             </pattern>
           </defs>
-          <Axis ticks={ticks} y={y} format={(v) => `£${v}`} />
+          <Axis ticks={ticks} y={y} format={money} />
           {m.map((x, i) => {
             const gx = PAD.left + i * group + group / 2;
             const afterTop = Math.min(y(x.netCostAfter), y(0));
             const afterH = Math.abs(y(x.netCostAfter) - y(0));
-            const after = x.netCostAfter < 0 ? `${gbp(-x.netCostAfter)} credit` : gbp(x.netCostAfter);
+            const after = x.netCostAfter < 0 ? `${money(-x.netCostAfter)} credit` : money(x.netCostAfter);
             return (
               <g key={i}>
                 <rect
@@ -98,10 +100,10 @@ export function BillChart({ estimate }: { estimate: Estimate }) {
                   width={bar}
                   height={y(0) - y(x.billBefore)}
                   tabIndex={0}
-                  onMouseEnter={() => setTip({ x: gx, y: y(x.billBefore), text: `${MONTHS[i]} now: ${gbp(x.billBefore)}` })}
-                  onFocus={() => setTip({ x: gx, y: y(x.billBefore), text: `${MONTHS[i]} now: ${gbp(x.billBefore)}` })}
+                  onMouseEnter={() => setTip({ x: gx, y: y(x.billBefore), text: `${MONTHS[i]} now: ${money(x.billBefore)}` })}
+                  onFocus={() => setTip({ x: gx, y: y(x.billBefore), text: `${MONTHS[i]} now: ${money(x.billBefore)}` })}
                 >
-                  <title>{`${MONTHS[i]}: bill now ${gbp(x.billBefore)}`}</title>
+                  <title>{`${MONTHS[i]}: bill now ${money(x.billBefore)}`}</title>
                 </rect>
                 <rect
                   className="bar bar--after"
@@ -127,16 +129,17 @@ export function BillChart({ estimate }: { estimate: Estimate }) {
       <div className="chart-legend" aria-hidden="true">
         <span><i className="swatch swatch--before" /> Bill now</span>
         <span><i className="swatch swatch--after" /> With solar, after export credit</span>
-        {creditMonths.length > 0 && <span className="muted">Below £0 is a credit</span>}
+        {creditMonths.length > 0 && <span className="muted">Below {money(0)} is a credit</span>}
       </div>
       <p className="sr-only">
-        {m.map((x) => `${MONTHS[x.month]}: ${gbp(x.billBefore)} now, ${gbp(x.netCostAfter)} with solar.`).join(" ")}
+        {m.map((x) => `${MONTHS[x.month]}: ${money(x.billBefore)} now, ${money(x.netCostAfter)} with solar.`).join(" ")}
       </p>
     </figure>
   );
 }
 
-export function PaybackChart({ estimate }: { estimate: Estimate }) {
+export function PaybackChart({ estimate, format }: { estimate: Estimate; format: Format }) {
+  const { money, moneyRough } = format;
   const [tip, setTip] = useState<Tip>(null);
   const { yearly, cost, payback } = estimate;
   const max = Math.max(cost.mid, ...yearly.map((y) => y.cumulativeSavings));
@@ -147,7 +150,7 @@ export function PaybackChart({ estimate }: { estimate: Estimate }) {
   const paybackYear = payback.kind === "years" ? payback.years : null;
   const takeaway =
     payback.kind === "years"
-      ? `Your savings pass the ${gbpRough(cost.mid)} cost in year ${payback.years}.`
+      ? `Your savings pass the ${moneyRough(cost.mid)} cost in year ${payback.years}.`
       : payback.kind === "beyond-25"
         ? "Doesn't pay back within 25 years."
         : "No savings with these inputs.";
@@ -160,11 +163,11 @@ export function PaybackChart({ estimate }: { estimate: Estimate }) {
       </figcaption>
       <div className="chart-scroll">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bar chart of cumulative savings against the installed cost" onMouseLeave={() => setTip(null)}>
-          <Axis ticks={ticks} y={y} format={(v) => (Math.abs(v) >= 1000 ? `£${v / 1000}k` : `£${v}`)} />
+          <Axis ticks={ticks} y={y} format={(v) => (Math.abs(v) >= 1000 ? format.moneyCompact(v) : money(v))} />
           {yearly.map((yr, i) => {
             const x = PAD.left + i * step + (step - bar) / 2;
             const top = Math.min(y(yr.cumulativeSavings), y(0));
-            const text = `Year ${yr.year}: ${gbp(yr.cumulativeSavings)} saved`;
+            const text = `Year ${yr.year}: ${money(yr.cumulativeSavings)} saved`;
             const paidOff = paybackYear !== null && yr.year >= paybackYear;
             return (
               <g key={yr.year}>
@@ -190,7 +193,7 @@ export function PaybackChart({ estimate }: { estimate: Estimate }) {
           })}
           <line className="cost-line" x1={PAD.left} x2={W - PAD.right} y1={y(cost.mid)} y2={y(cost.mid)} />
           <text className="cost-label" x={PAD.left + 6} y={y(cost.mid) - 6}>
-            Installed cost {gbpRough(cost.mid)}
+            Installed cost {moneyRough(cost.mid)}
           </text>
           {paybackYear !== null && (
             <text className="payback-label" x={PAD.left + (paybackYear - 0.5) * step} y={y(yearly[paybackYear - 1].cumulativeSavings) - 8} textAnchor="middle">
@@ -206,7 +209,7 @@ export function PaybackChart({ estimate }: { estimate: Estimate }) {
         <span><i className="swatch swatch--line" /> Installed cost (midpoint)</span>
       </div>
       <p className="sr-only">
-        {takeaway} After 25 years you'd have saved {gbp(yearly[yearly.length - 1].cumulativeSavings)} against a cost of about {gbp(cost.mid)}.
+        {takeaway} After 25 years you'd have saved {money(yearly[yearly.length - 1].cumulativeSavings)} against a cost of about {money(cost.mid)}.
       </p>
     </figure>
   );

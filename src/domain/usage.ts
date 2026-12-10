@@ -3,17 +3,20 @@ import type { InstallerConfig } from "./types";
 
 type Pricing = InstallerConfig["pricing"];
 
-/** Standing charge for an average month, in £. */
-export function monthlyStandingChargeGbp(pricing: Pricing): number {
-  return (pricing.standingChargePencePerDay * DAYS_PER_MONTH) / 100;
+/** Tariffs are stored in minor units (p, c); assumes 100 per major unit, true for GBP, EUR, USD and AUD. */
+export const fromMinor = (minor: number) => minor / 100;
+
+/** Standing charge for an average month, in major units. */
+export function monthlyStandingCharge(pricing: Pricing): number {
+  return fromMinor(pricing.standingChargePerDay * DAYS_PER_MONTH);
 }
 
 /** monthly kWh = (monthly bill − monthly standing charge) ÷ unit rate. Can be ≤ 0: callers validate. */
-export function kwhFromMonthlyBill(billGbp: number, pricing: Pricing): number {
-  return ((billGbp - monthlyStandingChargeGbp(pricing)) * 100) / pricing.unitRatePence;
+export function kwhFromMonthlyBill(bill: number, pricing: Pricing): number {
+  return (bill - monthlyStandingCharge(pricing)) / fromMinor(pricing.unitRate);
 }
 
-/** The inverse, used to show £ when the homeowner switches the toggle. */
+/** The inverse, used to show the bill when the homeowner switches the toggle. */
 export function monthlyBillFromKwh(kwh: number, pricing: Pricing): number {
-  return (kwh * pricing.unitRatePence) / 100 + monthlyStandingChargeGbp(pricing);
+  return kwh * fromMinor(pricing.unitRate) + monthlyStandingCharge(pricing);
 }

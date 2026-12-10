@@ -1,13 +1,7 @@
 import type { Payback } from "../domain/types";
 
-const gbpFmt = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
-const numFmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
+// Money and number formatting depends on the installer's locale and currency: see domain/money.ts.
 
-/** Whole pounds: false precision undermines trust. */
-export const gbp = (x: number) => gbpFmt.format(Math.round(x));
-/** Rounds to the nearest £100 for big, uncertain numbers. */
-export const gbpRough = (x: number) => gbpFmt.format(Math.round(x / 100) * 100);
-export const num = (x: number) => numFmt.format(Math.round(x));
 export const kw = (x: number) => `${x.toFixed(1)} kW`;
 
 export function paybackShort(p: Payback): string {

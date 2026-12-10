@@ -12,9 +12,11 @@ import {
 } from "./defaults";
 import { rateFit } from "./fit";
 import { annualYieldPerKw, monthlyGeneration } from "./generation";
+import { createFormat } from "./money";
 import { matchServiceArea } from "./postcode";
 import { regionForPostcode } from "./regions";
 import type { Assumption, Estimate, EstimateInput, InstallerConfig, MonthlyFigure, Payback, RoofSize } from "./types";
+import { fromMinor } from "./usage";
 
 const DIRECTION_LABEL = { south: "South", "east-west": "East or west", flat: "Flat", "not-sure": "Not sure (average roof)" };
 
@@ -58,9 +60,9 @@ export function estimateSolar(input: EstimateInput, config: InstallerConfig): Es
   // 6-8. Generation from the hourly stub, then self-use, export and bills per month.
   const generationByMonth = monthlyGeneration(systemKw, region.latitude, factors);
   const share = SELF_USE_SHARE[usageProfile];
-  const unit = pricing.unitRatePence / 100;
-  const seg = pricing.segRatePence / 100;
-  const standing = (pricing.standingChargePencePerDay * DAYS_PER_MONTH) / 100;
+  const unit = fromMinor(pricing.unitRate);
+  const exportRate = fromMinor(pricing.exportRate);
+  const standing = fromMinor(pricing.standingChargePerDay * DAYS_PER_MONTH);
 
   const monthly: MonthlyFigure[] = generationByMonth.map((generationKwh, month) => {
     const usageKwh = input.monthlyKwh;
@@ -75,17 +77,17 @@ export function estimateSolar(input: EstimateInput, config: InstallerConfig): Es
       selfUsedKwh,
       exportedKwh,
       billBefore,
-      netCostAfter: billAfter - exportedKwh * seg,
+      netCostAfter: billAfter - exportedKwh * exportRate,
     };
   });
 
   const annualKwh = sum(monthly.map((m) => m.generationKwh));
   const selfUseSavings = sum(monthly.map((m) => m.selfUsedKwh)) * unit;
-  const exportIncome = sum(monthly.map((m) => m.exportedKwh)) * seg;
+  const exportIncome = sum(monthly.map((m) => m.exportedKwh)) * exportRate;
   const yearlySavings = selfUseSavings + exportIncome;
 
   // 9. Cost range; the midpoint drives payback, the chart's cost line and net savings.
-  const mid = pricing.fixedInstallCostGbp + panels * pricing.pricePerPanelGbp;
+  const mid = pricing.fixedInstallCost + panels * pricing.pricePerPanel;
   const cost = { low: mid * (1 - COST_SPREAD), mid, high: mid * (1 + COST_SPREAD) };
 
   // 10. Year by year: price rises up, panels degrade.
@@ -159,10 +161,11 @@ function buildAssumptions(
   ctx: { regionName: string; regionMatched: boolean; regionalYield: number; share: number; usageProfile: string; shading: string },
 ): Assumption[] {
   const { pricing, panel } = config;
+  const f = createFormat(config);
   return [
     {
       label: "Electricity use",
-      value: `${Math.round(input.monthlyKwh)} kWh a month${input.usageEntry === "gbp" ? " (worked out from your bill)" : ""}`,
+      value: `${Math.round(input.monthlyKwh)} kWh a month${input.usageEntry === "bill" ? " (worked out from your bill)" : ""}`,
       source: "homeowner",
     },
     {
@@ -173,11 +176,11 @@ function buildAssumptions(
     { label: "Roof direction", value: `${DIRECTION_LABEL[input.roofDirection]} (×${DIRECTION_FACTOR[input.roofDirection].toFixed(2)})`, source: "homeowner" },
     { label: "Shading", value: `${capitalise(ctx.shading)} (×${SHADING_FACTOR[ctx.shading as keyof typeof SHADING_FACTOR].toFixed(2)})`, source: input.shading ? "homeowner" : "default" },
     { label: "Solar used at home", value: `${pct(ctx.share)} (${ctx.usageProfile} use), the rest exported`, source: input.usageProfile ? "homeowner" : "default" },
-    { label: "Unit rate", value: `${pricing.unitRatePence}p per kWh`, source: "installer" },
-    { label: "Standing charge", value: `${pricing.standingChargePencePerDay}p a day, stays on your bill`, source: "installer" },
-    { label: "Smart Export Guarantee", value: `${pricing.segRatePence}p per kWh exported`, source: "installer" },
+    { label: "Unit rate", value: `${f.rate(pricing.unitRate)} per kWh`, source: "installer" },
+    { label: "Standing charge", value: `${f.rate(pricing.standingChargePerDay)} a day, stays on your bill`, source: "installer" },
+    { label: "Smart Export Guarantee", value: `${f.rate(pricing.exportRate)} per kWh exported`, source: "installer" },
     { label: "Yearly price rise", value: pct(pricing.yearlyPriceRise), source: "installer" },
-    { label: "Installed cost", value: `£${fmt(pricing.fixedInstallCostGbp)} fixed + £${fmt(pricing.pricePerPanelGbp)} per ${panel.wattage} W panel, ±10%, 0% VAT`, source: "installer" },
+    { label: "Installed cost", value: `${f.money(pricing.fixedInstallCost)} fixed + ${f.money(pricing.pricePerPanel)} per ${panel.wattage} W panel, ±10%, 0% VAT`, source: "installer" },
     { label: "Panel ageing", value: `${pct(PANEL_DEGRADATION, 1)} less output each year`, source: "default" },
     { label: "Grid carbon", value: `${GRID_KG_CO2_PER_KWH} kg CO₂ per kWh`, source: "default" },
   ];
@@ -185,5 +188,4 @@ function buildAssumptions(
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
-const fmt = (x: number) => Math.round(x).toLocaleString("en-GB");
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

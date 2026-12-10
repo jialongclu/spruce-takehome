@@ -1,11 +1,13 @@
+import type { Format } from "../domain/money";
 import type { Estimate, EstimateInput, InstallerConfig } from "../domain/types";
-import { gbp, gbpRough, kw, num, paybackShort, paybackSentence } from "../lib/format";
+import { kw, paybackShort, paybackSentence } from "../lib/format";
 import { BillChart, PaybackChart } from "./charts";
 
 type Props = {
   config: InstallerConfig;
   input: EstimateInput;
   estimate: Estimate;
+  format: Format;
   postcodeEntered: boolean;
   ctaLabel: string;
   onQuote: () => void;
@@ -19,8 +21,9 @@ const FIT_COPY = {
 
 const SOURCE_LABEL = { homeowner: "You", installer: "Installer", default: "Default" };
 
-export function ResultsPanel({ config, input, estimate: e, postcodeEntered, ctaLabel, onQuote }: Props) {
+export function ResultsPanel({ config, input, estimate: e, format, postcodeEntered, ctaLabel, onQuote }: Props) {
   const { pricing } = config;
+  const { money, moneyRough, num, rate } = format;
   const fitMessage = FIT_COPY[e.fit.rating];
 
   return (
@@ -36,9 +39,9 @@ export function ResultsPanel({ config, input, estimate: e, postcodeEntered, ctaL
 
       <div className="headline-tile">
         <span className="tile-label">Estimated savings per year</span>
-        <span className="headline-value sp-num">{gbp(e.yearlySavings)}</span>
+        <span className="headline-value sp-num">{money(e.yearlySavings)}</span>
         <span className="tile-sub">
-          {gbp(e.selfUseSavings)} from using your own power + {gbp(e.exportIncome)} export income
+          {money(e.selfUseSavings)} from using your own power + {money(e.exportIncome)} export income
         </span>
       </div>
 
@@ -56,9 +59,9 @@ export function ResultsPanel({ config, input, estimate: e, postcodeEntered, ctaL
       <div className="tiles">
         <Tile label="System size" value={kw(e.systemKw)} sub={`${e.panels} panels (${config.panel.wattage} W)`} />
         <Tile label="Generation" value={`${num(e.annualKwh)} kWh`} sub="produced per year" />
-        <Tile label="Estimated installed cost" value={`${gbpRough(e.cost.low)} to ${gbpRough(e.cost.high)}`} sub="0% VAT on solar panels" />
+        <Tile label="Estimated installed cost" value={`${moneyRough(e.cost.low)} to ${moneyRough(e.cost.high)}`} sub="0% VAT on solar panels" />
         <Tile label="Payback period" value={paybackShort(e.payback)} sub={paybackSentence(e.payback)} />
-        <Tile label="Net savings over 25 years" value={e.netSavings25y > 0 ? `About ${gbpRough(e.netSavings25y)}` : "None"} sub="after the install cost" />
+        <Tile label="Net savings over 25 years" value={e.netSavings25y > 0 ? `About ${moneyRough(e.netSavings25y)}` : "None"} sub="after the install cost" />
         <Tile label="CO₂ avoided per year" value={`${e.co2TonnesPerYear.toFixed(1)} tonnes`} sub="based on UK grid average" />
       </div>
 
@@ -76,23 +79,23 @@ export function ResultsPanel({ config, input, estimate: e, postcodeEntered, ctaL
         <p className="note">{config.name} may not cover your area yet. You can still ask, and they'll let you know.</p>
       )}
 
-      <BillChart estimate={e} />
-      <PaybackChart estimate={e} />
+      <BillChart estimate={e} format={format} />
+      <PaybackChart estimate={e} format={format} />
 
       <div className="rates">
         <h3 className="heading-sm">Electricity rates used</h3>
         <dl className="sp-datalist">
           <div>
             <dt>Unit rate, what each kWh used at home saves</dt>
-            <dd>{pricing.unitRatePence}p/kWh</dd>
+            <dd>{rate(pricing.unitRate)}/kWh</dd>
           </div>
           <div>
             <dt>Smart Export Guarantee, what each exported kWh earns</dt>
-            <dd>{pricing.segRatePence}p/kWh</dd>
+            <dd>{rate(pricing.exportRate)}/kWh</dd>
           </div>
           <div>
             <dt>Standing charge, stays on your bill whatever solar makes</dt>
-            <dd>{pricing.standingChargePencePerDay}p/day</dd>
+            <dd>{rate(pricing.standingChargePerDay)}/day</dd>
           </div>
         </dl>
         <button type="button" className="sp-btn sp-btn--primary cta" onClick={onQuote}>
@@ -117,11 +120,11 @@ export function ResultsPanel({ config, input, estimate: e, postcodeEntered, ctaL
 
       <p className="footnote">
         Estimate only, for planning. Assumes {num(e.region.yieldKwhPerKw)} kWh per kW a year for{" "}
-        {e.region.matched ? e.region.name : "a UK average"}, a {pricing.unitRatePence}p unit rate and {pricing.segRatePence}p export rate, prices
-        rising {Math.round(pricing.yearlyPriceRise * 100)}% a year, £{num(pricing.fixedInstallCostGbp)} fixed plus £{num(pricing.pricePerPanelGbp)} per
+        {e.region.matched ? e.region.name : "a UK average"}, a {rate(pricing.unitRate)} unit rate and {rate(pricing.exportRate)} export rate, prices
+        rising {Math.round(pricing.yearlyPriceRise * 100)}% a year, {money(pricing.fixedInstallCost)} fixed plus {money(pricing.pricePerPanel)} per
         panel installed, and 0% VAT on solar panels
         {input.roofDirection === "not-sure" ? ", with an average roof direction since you weren't sure" : ""}
-        {input.usageEntry === "gbp" ? `, and ${num(input.monthlyKwh)} kWh a month worked out from your bill` : ""}.
+        {input.usageEntry === "bill" ? `, and ${num(input.monthlyKwh)} kWh a month worked out from your bill` : ""}.
       </p>
     </section>
   );

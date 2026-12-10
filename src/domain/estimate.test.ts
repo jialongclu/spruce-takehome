@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { acme, baseInput } from "../test/fixtures";
 import { estimateSolar } from "./estimate";
-import { kwhFromMonthlyBill, monthlyBillFromKwh, monthlyStandingChargeGbp } from "./usage";
+import { fromMinor, kwhFromMonthlyBill, monthlyBillFromKwh, monthlyStandingCharge } from "./usage";
 
 describe("estimateSolar", () => {
   const e = estimateSolar(baseInput, acme);
@@ -33,7 +33,7 @@ describe("estimateSolar", () => {
     expect(capped.systemKw).toBeCloseTo((capped.panels * acme.panel.wattage) / 1000);
     expect(capped.annualKwh).toBeCloseTo(uncapped.annualKwh * (capped.panels / uncapped.panels));
     expect(capped.yearlySavings).toBeLessThan(uncapped.yearlySavings);
-    expect(capped.cost.mid).toBe(acme.pricing.fixedInstallCostGbp + capped.panels * acme.pricing.pricePerPanelGbp);
+    expect(capped.cost.mid).toBe(acme.pricing.fixedInstallCost + capped.panels * acme.pricing.pricePerPanel);
     expect(capped.whyThisSize).toMatch(/site survey/);
   });
 
@@ -44,12 +44,12 @@ describe("estimateSolar", () => {
   });
 
   it("keeps the standing charge in the after-solar bill", () => {
-    const standing = monthlyStandingChargeGbp(acme.pricing);
+    const standing = monthlyStandingCharge(acme.pricing);
     for (const m of e.monthly) {
-      const exportCredit = (m.exportedKwh * acme.pricing.segRatePence) / 100;
+      const exportCredit = m.exportedKwh * fromMinor(acme.pricing.exportRate);
       const billAfter = m.netCostAfter + exportCredit;
       expect(billAfter).toBeGreaterThanOrEqual(standing - 1e-9);
-      expect(m.billBefore).toBeCloseTo((m.usageKwh * acme.pricing.unitRatePence) / 100 + standing);
+      expect(m.billBefore).toBeCloseTo(m.usageKwh * fromMinor(acme.pricing.unitRate) + standing);
     }
   });
 
@@ -57,8 +57,8 @@ describe("estimateSolar", () => {
     const selfUsed = e.monthly.reduce((a, m) => a + m.selfUsedKwh, 0);
     const exported = e.monthly.reduce((a, m) => a + m.exportedKwh, 0);
     expect(selfUsed + exported).toBeCloseTo(e.annualKwh);
-    expect(e.selfUseSavings).toBeCloseTo((selfUsed * acme.pricing.unitRatePence) / 100);
-    expect(e.exportIncome).toBeCloseTo((exported * acme.pricing.segRatePence) / 100);
+    expect(e.selfUseSavings).toBeCloseTo(selfUsed * fromMinor(acme.pricing.unitRate));
+    expect(e.exportIncome).toBeCloseTo(exported * fromMinor(acme.pricing.exportRate));
     expect(e.yearlySavings).toBeCloseTo(e.selfUseSavings + e.exportIncome);
     // a daytime household self-uses more, so exports less
     const daytime = estimateSolar({ ...baseInput, usageProfile: "daytime" }, acme);
@@ -85,7 +85,7 @@ describe("estimateSolar", () => {
   it("reports 'beyond 25 years' when savings never pass the cost", () => {
     const tiny = estimateSolar({ ...baseInput, monthlyKwh: 20, coverage: 0.25, shading: "heavy", usageProfile: "evening" }, {
       ...acme,
-      pricing: { ...acme.pricing, segRatePence: 0, yearlyPriceRise: 0 },
+      pricing: { ...acme.pricing, exportRate: 0, yearlyPriceRise: 0 },
     });
     expect(tiny.panels).toBe(1); // always an estimate, never "too small"
     expect(tiny.payback.kind).toBe("beyond-25");
@@ -104,13 +104,13 @@ describe("estimateSolar", () => {
 });
 
 describe("usage conversion", () => {
-  it("switching kWh and £ keeps the same underlying kWh", () => {
+  it("switching kWh and bill keeps the same underlying kWh", () => {
     const bill = monthlyBillFromKwh(225, acme.pricing);
     expect(kwhFromMonthlyBill(bill, acme.pricing)).toBeCloseTo(225);
   });
 
   it("takes the standing charge off before dividing by the unit rate", () => {
-    const standing = monthlyStandingChargeGbp(acme.pricing);
+    const standing = monthlyStandingCharge(acme.pricing);
     expect(kwhFromMonthlyBill(standing + 24.5, acme.pricing)).toBeCloseTo(100);
     expect(kwhFromMonthlyBill(standing - 1, acme.pricing)).toBeLessThan(0);
   });
