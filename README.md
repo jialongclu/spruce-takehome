@@ -81,4 +81,18 @@ The fit rating (`rateFit`) collects every reason that applies and keeps the wors
 
 ## Assumptions, tradeoffs, simplifications and improvements
 
-<!-- To be written by Jia. -->
+### Assumptions
+
+One of the biggest assumptions that I made was that this component I was building could be integrated into a company's website, but could also be used within Google Pages, where users, if they wanted to book an appointment, can. It would open up this solar panel estimator.
+
+### Tradeoffs
+
+A lot of the time, what I had to balance was making it easy for homeowners to input data that they might not be familiar with, for example the size of their roof or how much shading they have. So I'm giving them very broad and general estimates for this information, so that they don't feel like it's difficult to respond to these questions, while at the same time balancing these estimates so that we provide a meaningful estimate for the installer to have.
+
+### Simplifications
+
+One of the simplifications I had to make was making it very easy to detect service area. Right now, it's specific to the UK only, but as we expand the project, this would be a very complicated process, since we want to ensure that if a homeowner is not in a serviceable area for this company, we don't send that as a potential lead, because this would waste their time, and we want to avoid wasting the installer's time.
+
+### What I'd improve with more time
+
+Reducing the amount of information on this page to only the very essential information that homeowners care about to go from an estimate to getting an actual quote, and only providing the most important information to the installer as well, so that they're not bogged down with a bunch of information that they might not necessarily need to make a decision about whether this home is serviceable by their business.
