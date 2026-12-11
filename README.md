@@ -24,7 +24,9 @@ On the Spruce platform, I would like installers to be able to quickly glance at 
 
 A prototype tool an installer can put in front of homeowners: enter your monthly electricity use, postcode and roof direction, and get an instant estimate of solar system size, installed cost, yearly savings and payback. The installer then uses that estimate in the sales conversation.
 
-Built with React, TypeScript and Vite. No backend: installer config comes from a local JSON file and quote requests are logged to the console.
+The estimate appears as soon as usage is entered, using UK-average sunlight until a postcode is added. The postcode can be typed or filled from the homeowner's current location ("Use my location"). Once it is in, the results say whether the installer covers that area ("Acme Solar covers BS1"); without one, they prompt the homeowner to add it.
+
+Built with React, TypeScript and Vite. No backend: installer config comes from a local JSON file and quote requests are logged to the console. The one external call is the "Use my location" postcode lookup, which goes to [postcodes.io](https://postcodes.io) (free, no key, UK only) and only runs when the homeowner clicks the button and allows location access.
 
 ## Running it
 
@@ -32,6 +34,7 @@ Built with React, TypeScript and Vite. No backend: installer config comes from a
 npm install
 npm run dev        # http://localhost:5173
 npm test           # unit tests for the calculation engine (Vitest)
+npm run lint       # oxlint
 npm run build      # type-check and production build
 ```
 
@@ -50,34 +53,60 @@ Submitted quote requests appear in the browser console as `[SpruceApi] POST /lea
 
 ```
 src/
-  domain/              Pure calculation engine: no React, no clock, no network
-    types.ts           InstallerConfig, EstimateInput, Estimate, Fit, Lead
-    generation.ts      hourlyGeneration stub (varies by hour, season, latitude)
-    estimate.ts        estimateSolar: sizing, bills, savings, payback, assumptions
-    fit.ts             rateFit: good / borderline / poor, with reasons
-    postcode.ts        UK postcode format check and service-area matching
-    regions.ts         Postcode area -> representative latitude
-    usage.ts           Monthly bill <-> kWh conversion
-    defaults.ts        Placeholder stub values (roof factors, self-use shares...)
+  domain/                  Pure calculation engine: no React, no clock, no network
+    types.ts               InstallerConfig, EstimateInput, Estimate, Fit, Lead
+    generation.ts          hourlyGeneration stub (varies by hour, season, latitude)
+    estimate.ts            estimateSolar: sizing, bills, savings, payback, assumptions
+    fit.ts                 rateFit: good / borderline / poor, with reasons
+    postcode.ts            UK postcode format check and service-area matching
+    regions.ts             Postcode area -> representative latitude
+    usage.ts               Monthly bill <-> kWh conversion, minor -> major units
+    money.ts               Money and number formatting in the installer's locale and currency
+    defaults.ts            Placeholder stub values (roof factors, self-use shares...)
   api/
-    SpruceApi.ts       The only interface to the outside world
-    localApi.ts        Prototype implementation backed by data/installers.json
+    SpruceApi.ts           The only interface to the outside world
+    localApi.ts            Prototype implementation: data/installers.json, console, postcodes.io
   components/
-    SolarEstimator.tsx The core component: { config, api, source }
-    useEstimator.ts    Form state, validation and the live estimate
-    InputsPanel.tsx    Left panel, including the Refine section
-    ResultsPanel.tsx   Tiles, fit message, rates box, assumptions
-    charts.tsx         Hand-drawn SVG bar charts (no chart library)
-    QuoteForm.tsx      Quote request with a frozen estimate snapshot
-  HostedPage.tsx       Entry point for /:slug: loads config, reads ?source= and utm_*
-  styles/              Spruce-style design system tokens and components, plus app layout
+    SolarEstimator.tsx     The core component: { config, api, source, utm }
+    useEstimator.ts        Form state, validation and the live estimate
+    useCurrentPostcode.ts  "Use my location": browser location -> nearest postcode
+    InputsPanel.tsx        Left panel, including the Refine section
+    ResultsPanel.tsx       Tiles, fit and coverage messages, rates box, assumptions
+    charts.tsx             Hand-drawn SVG bar charts (no chart library)
+    QuoteForm.tsx          Quote request with a frozen estimate snapshot
+    InstallerHeader.tsx    Installer logo, or name as a wordmark
+  lib/
+    format.ts              kW, payback wording and month labels
+    contact.ts             Email check and UK phone normalising for the quote form
+    tracking.ts            Reads ?source= and utm_* from the URL
+  data/installers.json     Demo installer config
+  test/fixtures.ts         Shared test installer and input
+  App.tsx                  Tiny router: "/" lists demo installers, "/:slug" is the hosted page
+  HostedPage.tsx           Entry point for /:slug: loads config, reads ?source= and utm_*
+  styles/                  Spruce-style design system tokens and components, plus app layout
 ```
 
 ### Layers
 
 1. **Domain** (`src/domain`). Every number on screen comes from `estimateSolar(input, config)`, a pure, deterministic function. `hourlyGeneration` is the only source of generation figures; `estimateSolar` sums it over a representative year, so a change such as a roof-size cap flows through to every downstream figure. A real solar model could replace `generation.ts` without touching the UI.
-2. **API** (`src/api`). `SpruceApi` has two methods, `getInstaller(idOrSlug)` and `submitLead(lead)`, standing in for `GET /installers/:id` and `POST /leads`. Swapping the local version for real endpoints changes one file.
-3. **UI** (`src/components`). `SolarEstimator` receives its config and api as props, so the same component can run on the hosted page, inside a future embed, or in tests with fake data. The UI only formats values the estimate already contains.
+2. **API** (`src/api`). `SpruceApi` has three methods: `getInstaller(idOrSlug)` and `submitLead(lead)`, standing in for `GET /installers/:id` and `POST /leads`, and `postcodeNear(latitude, longitude)` for "Use my location", standing in for `GET /postcodes/nearest`. Swapping the local version for real endpoints changes one file. The prototype's `postcodeNear` calls postcodes.io straight from the browser; in production it would go through Spruce, so the homeowner's location is not sent to a third party.
+3. **UI** (`src/components`). `SolarEstimator` receives its config and api as props, so the same component can run on the hosted page, inside a future embed, or in tests with fake data. The UI only formats values the estimate already contains, using the same formatter (`domain/money.ts`) as the engine's assumptions list.
+
+### Installer config
+
+Each installer in `src/data/installers.json` has:
+
+| Field | What it is |
+| --- | --- |
+| `id`, `slug`, `name`, `logoUrl` | Identity. `slug` is the hosted URL (`/acme-solar`); `id` is the stable key for the API and embed |
+| `locale`, `currency` | Formatting, e.g. `"en-GB"` and `{ "code": "GBP", "minorUnit": "p" }`. Nothing else in the code assumes £ |
+| `pricing` | `fixedInstallCost` and `pricePerPanel` in major units (£); `unitRate`, `standingChargePerDay` and `exportRate` in minor units (p), as bills quote them; `yearlyPriceRise` as a fraction |
+| `panel` | Wattage and area of one panel, for sizing and the roof cap |
+| `serviceArea` | Postcode areas (`"BS"`) and districts (`"BA1"`) the installer covers |
+| `fitThresholds` | Payback years that make a home a good or poor fit |
+| `cta`, `contact` | Button label, response time, fallback phone and privacy policy link |
+
+`exportRate` is what each exported kWh earns (the Smart Export Guarantee in the UK). Field names are currency-neutral, but the rest of the prototype is still UK-only: postcode format, regional sunlight, wording and the grid carbon factor. All values are placeholders, not real-world figures.
 
 ### Calculation order
 
@@ -95,7 +124,15 @@ src/
 10. 25 years of savings with yearly price rises and 0.5% panel degradation; payback is the first year cumulative savings pass the midpoint cost.
 11. CO₂ avoided = generation × grid carbon factor.
 
-The fit rating (`rateFit`) collects every reason that applies and keeps the worst. Whether the installer covers the postcode is tracked separately in `serviceArea`, so an out-of-area home is never labelled a poor fit; it only changes the button text.
+The fit rating (`rateFit`) collects every reason that applies and keeps the worst. Whether the installer covers the postcode is tracked separately in `serviceArea`, so an out-of-area home is never labelled a poor fit; it only changes the message and the button text:
+
+| Postcode | Message | Button |
+| --- | --- | --- |
+| None yet | "Add your postcode for local sunlight and to check Acme Solar covers your area" (focuses the field) | Get my exact quote |
+| Covered | "Acme Solar covers BS1" | Get my exact quote |
+| Not covered | "Acme Solar may not cover your area yet. You can still ask…" | Ask if we cover your area |
+
+The quote button is never hidden or disabled. Out-of-area leads still send, flagged as out of area.
 
 ### Tests
 
