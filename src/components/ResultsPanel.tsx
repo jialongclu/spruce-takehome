@@ -1,4 +1,5 @@
 import type { Format } from "../domain/money";
+import { outwardCode } from "../domain/postcode";
 import type { Estimate, EstimateInput, InstallerConfig } from "../domain/types";
 import { kw, paybackShort, paybackSentence } from "../lib/format";
 import { BillChart, PaybackChart } from "./charts";
@@ -11,6 +12,7 @@ type Props = {
   postcodeEntered: boolean;
   ctaLabel: string;
   onQuote: () => void;
+  onAddPostcode: () => void;
 };
 
 const FIT_COPY = {
@@ -21,7 +23,7 @@ const FIT_COPY = {
 
 const SOURCE_LABEL = { homeowner: "You", installer: "Installer", default: "Default" };
 
-export function ResultsPanel({ config, input, estimate: e, format, postcodeEntered, ctaLabel, onQuote }: Props) {
+export function ResultsPanel({ config, input, estimate: e, format, postcodeEntered, ctaLabel, onQuote, onAddPostcode }: Props) {
   const { pricing } = config;
   const { money, moneyRough, num, rate } = format;
   const fitMessage = FIT_COPY[e.fit.rating];
@@ -70,9 +72,19 @@ export function ResultsPanel({ config, input, estimate: e, format, postcodeEnter
         {e.whyThisSize}
       </p>
 
-      {!e.region.matched && (
+      {!postcodeEntered ? (
         <p className="note">
-          {postcodeEntered ? "We couldn't place your postcode" : "Add your postcode for local sunlight"}, so this uses UK-average sunlight.
+          <button type="button" className="sp-link link-btn" onClick={onAddPostcode}>
+            Add your postcode
+          </button>{" "}
+          for local sunlight and to check {config.name} covers your area. Until then this uses UK-average sunlight.
+        </p>
+      ) : (
+        !e.region.matched && <p className="note">We couldn't place your postcode, so this uses UK-average sunlight.</p>
+      )}
+      {postcodeEntered && e.serviceArea.covered && (
+        <p className="note note--covered">
+          {config.name} covers {outwardCode(input.postcode)}.
         </p>
       )}
       {postcodeEntered && e.region.matched && !e.serviceArea.covered && (

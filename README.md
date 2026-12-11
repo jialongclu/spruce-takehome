@@ -1,3 +1,25 @@
+### Assumptions
+
+One of the biggest assumptions that I made was that this component I was building could be integrated into a company's website, but could also be used within Google Pages, where users, if they wanted to book an appointment, can. It would open up this solar panel estimator.
+
+### Tradeoffs
+
+A lot of the time, what I had to balance was making it easy for homeowners to input data that they might not be familiar with, for example the size of their roof or how much shading they have. So I'm giving them very broad and general estimates for this information, so that they don't feel like it's difficult to respond to these questions, while at the same time balancing these estimates so that we provide a meaningful estimate for the installer to have.
+
+### Simplifications
+
+One of the simplifications I had to make was making it very easy to detect service area. Right now, it's specific to the UK only, but as we expand the project, this would be a very complicated process, since we want to ensure that if a homeowner is not in a serviceable area for this company, we might not want to send that as a potential lead, because this would waste the installer's time.
+
+Additionally, the calculation for the estimate is very rough and is not factoring all potential factors. It's important that there is a high level of accuracy for the estimate to the homeowner so that when the actual quote arrives it does not deviate too much from the estimate.
+
+### What I'd improve with more time
+
+Reducing the amount of information on this page to only the very essential information that homeowners care about to go from an estimate to getting an actual quote, and only providing the most important information to the installer as well, so that they're not bogged down with a bunch of information that they might not necessarily need to make a decision about whether this home is serviceable by their business.
+
+I would like to improve the estimate calculation factoring in all potential inputs that would effect the estimate price.
+
+On the Spruce platform, I would like installers to be able to quickly glance at leads and figure out which leads are worth investigating further. I want to precompute which leads have the highest ROI which can factor in time spent, cost, etc.
+
 # Solar estimator prototype
 
 A prototype tool an installer can put in front of homeowners: enter your monthly electricity use, postcode and roof direction, and get an instant estimate of solar system size, installed cost, yearly savings and payback. The installer then uses that estimate in the sales conversation.
@@ -15,12 +37,12 @@ npm run build      # type-check and production build
 
 Demo URLs (the home page links to all of them):
 
-| URL | What it shows |
-| --- | --- |
+| URL                         | What it shows                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------- |
 | `/acme-solar?source=google` | Hosted page for an installer with a logo, as linked from a Google Business Profile |
-| `/highland-sun` | An installer with no logo (name shown as a wordmark) and a Scottish service area |
-| `/acme-solar?simulate=fail` | Quote submission fails, to show the error and retry state |
-| `/not-a-real-installer` | Unknown installer: friendly error instead of a broken page |
+| `/highland-sun`             | An installer with no logo (name shown as a wordmark) and a Scottish service area   |
+| `/acme-solar?simulate=fail` | Quote submission fails, to show the error and retry state                          |
+| `/not-a-real-installer`     | Unknown installer: friendly error instead of a broken page                         |
 
 Submitted quote requests appear in the browser console as `[SpruceApi] POST /leads`.
 
@@ -78,21 +100,3 @@ The fit rating (`rateFit`) collects every reason that applies and keeps the wors
 ### Tests
 
 `npm test` runs the engine tests in `src/domain/*.test.ts` and `src/lib/contact.test.ts`. They cover, in priority order: no generation at night, more in summer than winter, roof direction and shading factors, a roof cap reducing everything downstream consistently, kWh/£ switching keeping the same underlying kWh, the standing charge staying on the after-solar bill, export income calculated separately from self-use savings, payback and net savings using the same midpoint cost, fit taking the worst rating with every reason, and service area not affecting fit.
-
-## Assumptions, tradeoffs, simplifications and improvements
-
-### Assumptions
-
-One of the biggest assumptions that I made was that this component I was building could be integrated into a company's website, but could also be used within Google Pages, where users, if they wanted to book an appointment, can. It would open up this solar panel estimator.
-
-### Tradeoffs
-
-A lot of the time, what I had to balance was making it easy for homeowners to input data that they might not be familiar with, for example the size of their roof or how much shading they have. So I'm giving them very broad and general estimates for this information, so that they don't feel like it's difficult to respond to these questions, while at the same time balancing these estimates so that we provide a meaningful estimate for the installer to have.
-
-### Simplifications
-
-One of the simplifications I had to make was making it very easy to detect service area. Right now, it's specific to the UK only, but as we expand the project, this would be a very complicated process, since we want to ensure that if a homeowner is not in a serviceable area for this company, we don't send that as a potential lead, because this would waste their time, and we want to avoid wasting the installer's time.
-
-### What I'd improve with more time
-
-Reducing the amount of information on this page to only the very essential information that homeowners care about to go from an estimate to getting an actual quote, and only providing the most important information to the installer as well, so that they're not bogged down with a bunch of information that they might not necessarily need to make a decision about whether this home is serviceable by their business.

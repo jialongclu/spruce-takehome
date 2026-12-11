@@ -28,6 +28,13 @@ export function createLocalApi({ delayMs = 600, failLeads = false }: Options = {
       console.info("[SpruceApi] POST /leads", { leadId, ...lead });
       return { leadId };
     },
+    /** Reverse lookup via postcodes.io (free, UK only). In production this goes through Spruce, not straight to a third party. */
+    async postcodeNear(latitude, longitude) {
+      const res = await fetch(`https://api.postcodes.io/postcodes?lat=${latitude}&lon=${longitude}&limit=1`);
+      if (!res.ok) throw new Error(`Postcode lookup failed: ${res.status}`);
+      const body: { result: { postcode: string }[] | null } = await res.json();
+      return body.result?.[0]?.postcode;
+    },
   };
 }
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { SpruceApi } from "../api/SpruceApi";
 import type { InstallerConfig } from "../domain/types";
 import { InputsPanel } from "./InputsPanel";
@@ -20,6 +20,7 @@ export type SolarEstimatorProps = {
 export function SolarEstimator({ config, api, source = "direct", utm }: SolarEstimatorProps) {
   const state = useEstimator(config);
   const [view, setView] = useState<"estimate" | "quote">("estimate");
+  const postcodeRef = useRef<HTMLInputElement>(null);
   const { input, estimate, form } = state;
 
   const ctaLabel = !estimate
@@ -34,7 +35,7 @@ export function SolarEstimator({ config, api, source = "direct", utm }: SolarEst
     <div className="estimator">
       <div className="panel panel--inputs">
         <h2 className="heading-lg">Your home</h2>
-        <InputsPanel state={state} />
+        <InputsPanel state={state} api={api} postcodeRef={postcodeRef} />
       </div>
       <div className="panel panel--results">
         {!input || !estimate ? (
@@ -59,11 +60,19 @@ export function SolarEstimator({ config, api, source = "direct", utm }: SolarEst
             postcodeEntered={form.postcode.trim() !== ""}
             ctaLabel={ctaLabel}
             onQuote={() => setView("quote")}
+            onAddPostcode={() => focusField(postcodeRef.current)}
           />
         )}
       </div>
     </div>
   );
+}
+
+/** Brings a field into view and puts the cursor in it. */
+function focusField(el: HTMLInputElement | null) {
+  if (!el) return;
+  el.scrollIntoView({ block: "center" });
+  el.focus({ preventScroll: true });
 }
 
 function EmptyState() {
